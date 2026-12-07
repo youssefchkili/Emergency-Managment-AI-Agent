@@ -1,0 +1,12 @@
+Larger synthetic problem (7 patients, 4 doctors, 1 ICU bed, 3 ER beds)
+algorithm    time (ms)  expanded  generated    cost
+UCS             160.67     51636      86046     114
+A*              292.69     13844      31604     114
+  Q1 [Critical] doctor=D1  bed=ICU1
+  Q2 [Critical] doctor=D4  bed=ER1
+  Q3 [High] doctor=D2  bed=ER2
+  Q4 [High] doctor=D3  bed=ER3
+  Q5 [Medium] doctor=NONE  bed=NONE
+  Q6 [Medium] doctor=NONE  bed=NONE
+  Q7 [Low] doctor=NONE
+  actions: AssignDoctor(Q1,D1), ReserveICUBed(Q1,ICU1), AssignDoctor(Q2,D4), ReserveERBed(Q2,ER1), AssignDoctor(Q3,D2), ReserveERBed(Q3,ER2), AssignDoctor(Q4,D3), ReserveERBed(Q4,ER3), LeaveDoctorUnassigned(Q5), LeaveBedUnassigned(Q5), LeaveDoctorUnassigned(Q6), LeaveBedUnassigned(Q6), LeaveDoctorUnassigned(Q7)

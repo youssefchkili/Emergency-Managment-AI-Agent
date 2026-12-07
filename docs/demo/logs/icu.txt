@@ -1,0 +1,96 @@
+==============================================================================
+DYNAMIC SCENARIO A - ICU UNAVAILABLE
+==============================================================================
+Educational simulation only - no real medical diagnosis or treatment advice.
+Story: After two actions, the only ICU bed goes out of service.
+Look for: the validator finds that ReserveICUBed(P1,ICU1) can no longer be executed; the agent replans and P1 receives an emergency bed instead.
+
+Patients:
+  P1: 72 y, HR 132, BP 84, SpO2 87%, T 39.0C, RR 26, symptoms: ChestPain, ShortnessOfBreath (5 measurements)
+  P2: 45 y, HR 95, BP 125, SpO2 96%, T 38.4C, RR 18, symptoms: Fever (2 measurements)
+  P3: 30 y, HR 85, BP 120, SpO2 98%, T 37.0C, RR 16, symptoms: AbdominalPain (1 measurements)
+Doctors: D1 (Cardiology), D2 (General)
+Beds: ER1 (ER), ER2 (ER), ICU1 (ICU)
+
+[CYCLE] decision cycle 1
+[INPUT] t=3 | patients: 3 (3 waiting) | free doctors: 2/2 | free ER beds: 2 | free ICU beds: 1 | assignments: 0
+[ML] ML_Risk(P1,Critical,0.9) -> KB
+[DL] DL_Risk(P1,Critical,0.97) -> KB
+[ML] ML_Risk(P2,Medium,0.91) -> KB
+[ML] ML_Risk(P3,Low,0.83) -> KB
+[REASONING] CriticalRisk(P1)  <= R3 {x/P1, p/0.97} from DL_Risk(P1,Critical,0.97)
+[REASONING] MediumRisk(P2)  <= R4 {x/P2, p/0.91} from ML_Risk(P2,Medium,0.91)
+[REASONING] HighRisk(P1)  <= R7 {x/P1} from HasSymptom(P1,ChestPain), LowBloodPressure(P1)
+[REASONING] MediumRisk(P1)  <= R11 {x/P1} from HighTemperature(P1)
+[REASONING] RequiresUrgentEvaluation(P1)  <= R12 {x/P1} from HighRisk(P1)
+[REASONING] RequiresICU(P1)  <= R14 {x/P1} from CriticalRisk(P1)
+[REASONING] RequiresSpecialist(P1,Cardiology)  <= R15 {x/P1} from HasSymptom(P1,ChestPain), RequiresUrgentEvaluation(P1)
+[REASONING] RequiresERBed(P1)  <= R16 {x/P1} from HighRisk(P1)
+[REASONING] RequiresERBed(P2)  <= R17 {x/P2} from MediumRisk(P2)
+[SEARCH] UCS: 8 states expanded, A*: 7 states expanded, optimal cost 14
+[SEARCH] P1 [Critical] doctor=D1  bed=ICU1
+[SEARCH] P2 [Medium] doctor=D2  bed=ER1
+[SEARCH] P3 [Low] doctor=NONE
+[PLAN] 1. AssignDoctor(P1,D1)
+[PLAN] 2. UrgentEvaluation(P1,D1)
+[PLAN] 3. ReserveICUBed(P1,ICU1)
+[PLAN] 4. TransferToICU(P1,ICU1)
+[PLAN] 5. StartMonitoring(P1,ICU1)
+[PLAN] 6. Reevaluate(P1,D1)
+[PLAN] 7. AssignDoctor(P2,D2)
+[PLAN] 8. Evaluation(P2,D2)
+[PLAN] 9. ReserveERBed(P2,ER1)
+[PLAN] 10. TransferToERBed(P2,ER1)
+[PLAN] 11. StartMonitoring(P2,ER1)
+[PLAN] 12. Reevaluate(P2,D2)
+[PLAN] plan is valid: every precondition holds when its action is executed
+[ACT] 1. AssignDoctor(P1,D1)
+[ACT] 2. UrgentEvaluation(P1,D1)
+[EVENT] ICU1 became unavailable
+[EVENT] + NotAvailable(ICU1)
+[EVENT] - Available(ICU1)
+[CHECK] remaining plan is obsolete: step 1 ReserveICUBed(P1,ICU1) cannot be executed: missing Available(ICU1)
+[REPLAN] the old plan is dropped; reconsidering the whole situation
+[CYCLE] decision cycle 2
+[INPUT] t=6 | patients: 3 (2 waiting) | free doctors: 1/2 | free ER beds: 2 | free ICU beds: 0 | assignments: 1
+[ML] ML_Risk(P1,Critical,0.9) -> KB
+[DL] DL_Risk(P1,Critical,0.97) -> KB
+[ML] ML_Risk(P2,Medium,0.91) -> KB
+[ML] ML_Risk(P3,Low,0.83) -> KB
+[REASONING] CriticalRisk(P1)  <= R3 {x/P1, p/0.97} from DL_Risk(P1,Critical,0.97)
+[REASONING] MediumRisk(P2)  <= R4 {x/P2, p/0.91} from ML_Risk(P2,Medium,0.91)
+[REASONING] HighRisk(P1)  <= R7 {x/P1} from HasSymptom(P1,ChestPain), LowBloodPressure(P1)
+[REASONING] MediumRisk(P1)  <= R11 {x/P1} from HighTemperature(P1)
+[REASONING] RequiresUrgentEvaluation(P1)  <= R12 {x/P1} from HighRisk(P1)
+[REASONING] RequiresICU(P1)  <= R14 {x/P1} from CriticalRisk(P1)
+[REASONING] RequiresSpecialist(P1,Cardiology)  <= R15 {x/P1} from HasSymptom(P1,ChestPain), RequiresUrgentEvaluation(P1)
+[REASONING] RequiresERBed(P1)  <= R16 {x/P1} from HighRisk(P1)
+[REASONING] RequiresERBed(P2)  <= R17 {x/P2} from MediumRisk(P2)
+[SEARCH] UCS: 8 states expanded, A*: 8 states expanded, optimal cost 29
+[SEARCH] P1 [Critical] bed=ER1
+[SEARCH] P2 [Medium] doctor=D2  bed=ER2
+[SEARCH] P3 [Low] doctor=NONE
+[PLAN] 1. ReserveERBed(P1,ER1)
+[PLAN] 2. TransferToERBed(P1,ER1)
+[PLAN] 3. StartMonitoring(P1,ER1)
+[PLAN] 4. Reevaluate(P1,D1)
+[PLAN] 5. AssignDoctor(P2,D2)
+[PLAN] 6. Evaluation(P2,D2)
+[PLAN] 7. ReserveERBed(P2,ER2)
+[PLAN] 8. TransferToERBed(P2,ER2)
+[PLAN] 9. StartMonitoring(P2,ER2)
+[PLAN] 10. Reevaluate(P2,D2)
+[PLAN] plan is valid: every precondition holds when its action is executed
+[ACT] 3. ReserveERBed(P1,ER1)
+[ACT] 4. TransferToERBed(P1,ER1)
+[ACT] 5. StartMonitoring(P1,ER1)
+[ACT] 6. Reevaluate(P1,D1)
+[ACT] 7. AssignDoctor(P2,D2)
+[ACT] 8. Evaluation(P2,D2)
+[ACT] 9. ReserveERBed(P2,ER2)
+[ACT] 10. TransferToERBed(P2,ER2)
+[ACT] 11. StartMonitoring(P2,ER2)
+[ACT] 12. Reevaluate(P2,D2)
+[DONE] 12 actions executed in 2 decision cycle(s)
+[DONE] t=10 | patients: 3 (1 waiting) | free doctors: 0/2 | free ER beds: 0 | free ICU beds: 0 | assignments: 4
+
