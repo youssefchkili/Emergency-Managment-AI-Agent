@@ -19,6 +19,8 @@ from logic.knowledge_base import KnowledgeBase
 from logic.resolution import prove
 from logic.terms import atom_to_str, parse_atom
 from logic.unification import substitution_to_str, unify
+from search.compare import format_allocation, format_table, run_both
+from search.problem import AllocationProblem, needs_from_conclusions
 
 DISCLAIMER = ("Educational simulation only - this program does NOT provide real "
               "medical diagnosis or treatment advice.")
@@ -91,6 +93,19 @@ def print_resolution(kb: KnowledgeBase, queries: list[str]) -> None:
             print("  " + line)
 
 
+def print_search(state: HospitalState, conclusions: InferenceResult) -> None:
+    """Formulate the allocation problem from the conclusions, solve it with UCS and A*."""
+    problem = AllocationProblem(needs_from_conclusions(state, conclusions), state)
+    for need in problem.needs:
+        wanted = [f"doctor ({need.specialty or 'any'})" if need.doctor else "",
+                  f"{need.bed} bed" if need.bed else ""]
+        print(f"  {need.patient_id} [{need.risk}] needs: " + ", ".join(w for w in wanted if w))
+    results = run_both(problem)
+    print(format_table(results))
+    print("Selected allocation (A*):")
+    print(format_allocation(problem, results[1]))
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     """Read the command-line arguments."""
     parser = argparse.ArgumentParser(description="Emergency management AI agent (simulation)")
@@ -123,6 +138,8 @@ def show_initial(state: HospitalState, args: argparse.Namespace) -> InferenceRes
     print_reasoning(result)
     print_section("RESOLUTION")
     print_resolution(kb, args.query or list(DEFAULT_QUERIES))
+    print_section("SEARCH (resource allocation)")
+    print_search(state, result)
     return result
 
 
@@ -137,6 +154,8 @@ def apply_change(state: HospitalState, new_state: HospitalState, title: str,
     new_conclusions = forward_chain(kb)
     print("Reasoning update:")
     print_reasoning_changes(conclusions, new_conclusions)
+    print("Search update:")
+    print_search(new_state, new_conclusions)
     return new_conclusions
 
 

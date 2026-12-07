@@ -85,6 +85,15 @@ def test_main_event_updates_conclusions(capsys):
     assert "+ RequiresICU(P4)" in out
 
 
+def test_main_prints_search_and_reacts_to_icu_loss(capsys):
+    code = main([str(SCENARIOS / "base.json"),
+                 "--event", str(SCENARIOS / "events" / "icu_unavailable.json")])
+    initial, after_event = capsys.readouterr().out.split("EVENT:")
+    assert code == 0
+    assert "P1 [Critical] doctor=D1  bed=ICU1" in initial
+    assert "P1 [Critical] doctor=D1  bed=ER" in after_event
+
+
 def test_main_reports_missing_file(capsys):
     code = main(["does_not_exist.json"])
     assert code == 1
