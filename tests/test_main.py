@@ -94,6 +94,14 @@ def test_main_prints_search_and_reacts_to_icu_loss(capsys):
     assert "P1 [Critical] doctor=D1  bed=ER" in after_event
 
 
+def test_main_prints_valid_plan(capsys):
+    assert main([str(SCENARIOS / "base.json")]) == 0
+    out = capsys.readouterr().out
+    assert "1. AssignDoctor(P1,D1)" in out
+    assert "TransferToICU(P1,ICU1)" in out
+    assert "Validation: plan is valid" in out
+
+
 def test_main_reports_missing_file(capsys):
     code = main(["does_not_exist.json"])
     assert code == 1

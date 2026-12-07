@@ -54,7 +54,8 @@ The output of `main.py` shows, in order: objectives, environment facts, knowledg
 a unification example, the ML/DL predictions inserted as `ML_Risk` / `DL_Risk`
 facts, every conclusion derived by forward chaining (rule +
 substitution + premises), the resolution trace of each query, and the resource
-allocation found by Search (UCS vs A* table, then the selected allocation). After each
+allocation found by Search (UCS vs A* table, then the selected allocation), and
+the ordered action plan produced by Planning with its validation. After each
 event, the facts and the conclusions that changed are printed.
 
 Available events in `scenarios/events/`: `icu_unavailable`, `new_critical_patient`,
@@ -90,6 +91,9 @@ python -m pytest -q
 | `search/best_first.py` | Generic best-first search with statistics |
 | `search/ucs.py`, `search/astar.py` | Uniform Cost Search (f = g) and A* (f = g + h) |
 | `search/compare.py` | Comparison table (time, expanded states, cost) |
+| `planning/actions.py` | STRIPS actions (preconditions, add, delete) and the initial planning state |
+| `planning/planner.py` | Goals from the allocation; BFS forward planning, most urgent patient first |
+| `planning/validator.py` | Simulates a plan and reports the first unsatisfied precondition |
 | `scenarios/` | Example scenario from the project statement and dynamic events |
 | `main.py` | Command-line entry point |
 
@@ -101,5 +105,5 @@ python -m pytest -q
 | 2 | Logical reasoning, deduction, unification, resolution | done |
 | 3 | Machine learning and deep learning | done |
 | 4 | Search and resource allocation | done |
-| 5 | Planning | todo |
+| 5 | Planning | done |
 | 6 | Integration and dynamic agent | todo |
