@@ -143,6 +143,8 @@ def apply_event(state: HospitalState, event: dict) -> tuple[HospitalState, str]:
         return state.update_vitals(patient_id, vitals), f"New measurements for {patient_id}"
     if kind == "resource_unavailable":
         resource_id = event.get("resource_id")
+        for assignment in [a for a in state.assignments if a.resource_id == resource_id]:
+            state = state.release(assignment.patient_id, resource_id)  # the resource leaves
         return state.set_availability(resource_id, False), f"{resource_id} became unavailable"
     if kind == "resource_available":
         resource_id = event.get("resource_id")
