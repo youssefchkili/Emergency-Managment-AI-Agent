@@ -1,0 +1,5 @@
+{
+  "type": "update_vitals",
+  "patient_id": "P1",
+  "vitals": {"heart_rate": 138, "systolic_bp": 78, "spo2": 84, "temperature": 39.4, "respiratory_rate": 30}
+}
