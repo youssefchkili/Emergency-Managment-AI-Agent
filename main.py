@@ -13,9 +13,15 @@ from environment.facts import diff_facts, fact_to_str, state_to_facts
 from environment.interface import apply_event, load_events, load_scenario, prompt_patient
 from environment.objectives import describe_objectives
 from environment.state import HospitalState
+from logic.inference import InferenceResult, forward_chain
+from logic.knowledge_base import KnowledgeBase
+from logic.resolution import prove
+from logic.terms import atom_to_str, parse_atom
+from logic.unification import substitution_to_str, unify
 
 DISCLAIMER = ("Educational simulation only - this program does NOT provide real "
               "medical diagnosis or treatment advice.")
+DEFAULT_QUERIES = ("RequiresICU(P1)", "RequiresICU(P3)", "RequiresSpecialist(P1,s)")
 
 
 def print_section(title: str) -> None:
@@ -40,6 +46,43 @@ def print_changes(before: HospitalState, after: HospitalState) -> None:
     print(after.summary())
 
 
+def print_unification_example() -> None:
+    """The unification example of the project statement."""
+    a, b = parse_atom("RequiresSpecialist(x,Cardiology)"), parse_atom("RequiresSpecialist(P1,Cardiology)")
+    print(f"unify({atom_to_str(a)}, {atom_to_str(b)}) = {substitution_to_str(unify(a, b))}")
+
+
+def reason(state: HospitalState) -> InferenceResult:
+    """Build the KB from the state and derive every conclusion."""
+    return forward_chain(KnowledgeBase.from_state(state))
+
+
+def print_reasoning(result: InferenceResult) -> None:
+    """Print every derived fact with the rule and substitution that produced it."""
+    for derivation in result.derivations:
+        print("  " + str(derivation))
+
+
+def print_reasoning_changes(before: InferenceResult, after: InferenceResult) -> None:
+    """Print conclusions gained or lost after a change of the environment."""
+    added, removed = diff_facts(list(before.derived_facts()), list(after.derived_facts()))
+    for fact in added:
+        print("  + " + atom_to_str(fact))
+    for fact in removed:
+        print("  - " + atom_to_str(fact))
+    if not added and not removed:
+        print("  (no change in the conclusions)")
+
+
+def print_resolution(state: HospitalState, queries: list[str]) -> None:
+    """Prove each query by resolution and print the trace."""
+    kb = KnowledgeBase.from_state(state)
+    for text in queries:
+        print()
+        for line in prove(kb, parse_atom(text)).trace():
+            print("  " + line)
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     """Read the command-line arguments."""
     parser = argparse.ArgumentParser(description="Emergency management AI agent (simulation)")
@@ -48,30 +91,57 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                         help="event JSON file to apply (can be repeated)")
     parser.add_argument("--add-patient", action="store_true",
                         help="enter a new patient interactively")
+    parser.add_argument("--query", action="append", default=[],
+                        help='query to prove by resolution, e.g. "RequiresICU(P1)" (can be repeated)')
     return parser.parse_args(argv)
 
 
-def run(args: argparse.Namespace) -> None:
-    """Load the scenario, show its representation, then apply events."""
-    print(DISCLAIMER)
-    state = load_scenario(args.scenario)
-
+def show_initial(state: HospitalState, args: argparse.Namespace) -> InferenceResult:
+    """Print the environment, the reasoning and the resolution proofs."""
     print_section("OBJECTIVES")
     print(describe_objectives())
     print_section(f"INITIAL STATE ({args.scenario})")
     print_state(state)
+    print_section("KNOWLEDGE BASE RULES")
+    for rule in KnowledgeBase().rules:
+        print(f"  {rule}")
+    print_section("UNIFICATION")
+    print_unification_example()
+    print_section("REASONING (forward chaining)")
+    result = reason(state)
+    print_reasoning(result)
+    print_section("RESOLUTION")
+    print_resolution(state, args.query or list(DEFAULT_QUERIES))
+    return result
+
+
+def apply_change(state: HospitalState, new_state: HospitalState, title: str,
+                 conclusions: InferenceResult) -> InferenceResult:
+    """Print what an environment change does to the facts and to the conclusions."""
+    print_section(title)
+    print_changes(state, new_state)
+    new_conclusions = reason(new_state)
+    print("Reasoning update:")
+    print_reasoning_changes(conclusions, new_conclusions)
+    return new_conclusions
+
+
+def run(args: argparse.Namespace) -> None:
+    """Load the scenario, show its representation and reasoning, then apply events."""
+    print(DISCLAIMER)
+    state = load_scenario(args.scenario)
+    conclusions = show_initial(state, args)
 
     if args.add_patient:
         print_section("NEW PATIENT (interactive)")
         new_state = state.add_patient(prompt_patient())
-        print_changes(state, new_state)
+        conclusions = apply_change(state, new_state, "NEW PATIENT ADDED", conclusions)
         state = new_state
 
     for event_file in args.event:
         for event in load_events(event_file):
             new_state, description = apply_event(state, event)
-            print_section(f"EVENT: {description}")
-            print_changes(state, new_state)
+            conclusions = apply_change(state, new_state, f"EVENT: {description}", conclusions)
             state = new_state
 
 

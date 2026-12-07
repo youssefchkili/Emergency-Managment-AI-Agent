@@ -55,6 +55,36 @@ def test_main_rejects_invalid_patient(monkeypatch, capsys):
     assert "age must be" in capsys.readouterr().err
 
 
+def test_main_prints_reasoning_and_resolution(capsys):
+    assert main([str(SCENARIOS / "base.json")]) == 0
+    out = capsys.readouterr().out
+    assert "{x/P1}" in out                                   # unification example
+    assert "RequiresICU(P1)  <= R14" in out                  # forward chaining trace
+    assert "RequiresICU(P1) is PROVED" in out
+    assert "RequiresICU(P3) is NOT provable" in out
+    assert "RequiresSpecialist(P1,Cardiology) is PROVED" in out
+
+
+def test_main_custom_query(capsys):
+    assert main([str(SCENARIOS / "base.json"), "--query", "RequiresERBed(P2)"]) == 0
+    out = capsys.readouterr().out
+    assert "RequiresERBed(P2) is PROVED" in out
+    assert "RequiresICU(P3)" not in out.split("=== RESOLUTION")[1]
+
+
+def test_main_invalid_query(capsys):
+    assert main([str(SCENARIOS / "base.json"), "--query", "not a query"]) == 1
+    assert "Not a valid atom" in capsys.readouterr().err
+
+
+def test_main_event_updates_conclusions(capsys):
+    code = main([str(SCENARIOS / "base.json"),
+                 "--event", str(SCENARIOS / "events" / "new_critical_patient.json")])
+    out = capsys.readouterr().out.split("EVENT:")[1]
+    assert code == 0
+    assert "+ RequiresICU(P4)" in out
+
+
 def test_main_reports_missing_file(capsys):
     code = main(["does_not_exist.json"])
     assert code == 1

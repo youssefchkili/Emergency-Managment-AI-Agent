@@ -28,7 +28,15 @@ python main.py scenarios/base.json --event scenarios/events/icu_unavailable.json
 
 # Enter a new patient interactively
 python main.py scenarios/base.json --add-patient
+
+# Prove your own queries by resolution (variables are lowercase)
+python main.py scenarios/base.json --query "RequiresICU(P1)" --query "RequiresSpecialist(P1,s)"
 ```
+
+The output shows, in order: objectives, environment facts, knowledge-base rules,
+a unification example, every conclusion derived by forward chaining (rule +
+substitution + premises), and the resolution trace of each query. After each
+event, the facts and the conclusions that changed are printed.
 
 Available events in `scenarios/events/`: `icu_unavailable`, `new_critical_patient`,
 `p1_deteriorates`, `doctor_unavailable`.
@@ -48,6 +56,12 @@ python -m pytest -q
 | `environment/facts.py` | Converts the state into predicates such as `HasSymptom(P1,ChestPain)` |
 | `environment/interface.py` | JSON scenarios/events and interactive patient entry, with validation |
 | `environment/objectives.py` | Objectives of the agent (used later by Search and Planning) |
+| `logic/terms.py` | Atoms, variables (lowercase) and Horn rules, with a text parser |
+| `logic/unification.py` | Unification with occurs check, substitution, renaming of variables |
+| `logic/knowledge_base.py` | Immutable knowledge base built from the environment state |
+| `logic/rules.py` | Domain rules (risk, ICU, specialist, beds, ML/DL evidence) |
+| `logic/inference.py` | Forward chaining (deduction) with inference trace and proof trees |
+| `logic/resolution.py` | Resolution refutation (SLD) with step-by-step trace |
 | `scenarios/` | Example scenario from the project statement and dynamic events |
 | `main.py` | Command-line entry point |
 
@@ -56,7 +70,7 @@ python -m pytest -q
 | Block | Topic | Status |
 |-------|-------|--------|
 | 1 | Agent, environment and knowledge representation | done |
-| 2 | Logical reasoning, deduction, unification, resolution | todo |
+| 2 | Logical reasoning, deduction, unification, resolution | done |
 | 3 | Machine learning and deep learning | todo |
 | 4 | Search and resource allocation | todo |
 | 5 | Planning | todo |
