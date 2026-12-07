@@ -1,0 +1,171 @@
+==============================================================================
+DYNAMIC SCENARIO C - PATIENT DETERIORATION
+==============================================================================
+Educational simulation only - no real medical diagnosis or treatment advice.
+Story: After two actions, three new measurements show that P2 is getting worse.
+Look for: ML and DL are re-run on the new measurements, P2 becomes HighRisk then CriticalRisk, and each change of requirements triggers a new plan.
+
+Patients:
+  P1: 72 y, HR 132, BP 84, SpO2 87%, T 39.0C, RR 26, symptoms: ChestPain, ShortnessOfBreath (5 measurements)
+  P2: 45 y, HR 95, BP 125, SpO2 96%, T 38.4C, RR 18, symptoms: Fever (2 measurements)
+  P3: 30 y, HR 85, BP 120, SpO2 98%, T 37.0C, RR 16, symptoms: AbdominalPain (1 measurements)
+Doctors: D1 (Cardiology), D2 (General)
+Beds: ER1 (ER), ER2 (ER), ICU1 (ICU)
+
+[CYCLE] decision cycle 1
+[INPUT] t=3 | patients: 3 (3 waiting) | free doctors: 2/2 | free ER beds: 2 | free ICU beds: 1 | assignments: 0
+[ML] ML_Risk(P1,Critical,0.9) -> KB
+[DL] DL_Risk(P1,Critical,0.97) -> KB
+[ML] ML_Risk(P2,Medium,0.91) -> KB
+[ML] ML_Risk(P3,Low,0.83) -> KB
+[REASONING] CriticalRisk(P1)  <= R3 {x/P1, p/0.97} from DL_Risk(P1,Critical,0.97)
+[REASONING] MediumRisk(P2)  <= R4 {x/P2, p/0.91} from ML_Risk(P2,Medium,0.91)
+[REASONING] HighRisk(P1)  <= R7 {x/P1} from HasSymptom(P1,ChestPain), LowBloodPressure(P1)
+[REASONING] MediumRisk(P1)  <= R11 {x/P1} from HighTemperature(P1)
+[REASONING] RequiresUrgentEvaluation(P1)  <= R12 {x/P1} from HighRisk(P1)
+[REASONING] RequiresICU(P1)  <= R14 {x/P1} from CriticalRisk(P1)
+[REASONING] RequiresSpecialist(P1,Cardiology)  <= R15 {x/P1} from HasSymptom(P1,ChestPain), RequiresUrgentEvaluation(P1)
+[REASONING] RequiresERBed(P1)  <= R16 {x/P1} from HighRisk(P1)
+[REASONING] RequiresERBed(P2)  <= R17 {x/P2} from MediumRisk(P2)
+[SEARCH] UCS: 8 states expanded, A*: 7 states expanded, optimal cost 14
+[SEARCH] P1 [Critical] doctor=D1  bed=ICU1
+[SEARCH] P2 [Medium] doctor=D2  bed=ER1
+[SEARCH] P3 [Low] doctor=NONE
+[PLAN] 1. AssignDoctor(P1,D1)
+[PLAN] 2. UrgentEvaluation(P1,D1)
+[PLAN] 3. ReserveICUBed(P1,ICU1)
+[PLAN] 4. TransferToICU(P1,ICU1)
+[PLAN] 5. StartMonitoring(P1,ICU1)
+[PLAN] 6. Reevaluate(P1,D1)
+[PLAN] 7. AssignDoctor(P2,D2)
+[PLAN] 8. Evaluation(P2,D2)
+[PLAN] 9. ReserveERBed(P2,ER1)
+[PLAN] 10. TransferToERBed(P2,ER1)
+[PLAN] 11. StartMonitoring(P2,ER1)
+[PLAN] 12. Reevaluate(P2,D2)
+[PLAN] plan is valid: every precondition holds when its action is executed
+[ACT] 1. AssignDoctor(P1,D1)
+[ACT] 2. UrgentEvaluation(P1,D1)
+[EVENT] New measurements for P2
+[EVENT] + HeartRate(P2,112)
+[EVENT] + BloodPressure(P2,104)
+[EVENT] + OxygenSaturation(P2,92)
+[EVENT] + Temperature(P2,38.8)
+[EVENT] + RespiratoryRate(P2,23)
+[EVENT] + Tachycardia(P2)
+[EVENT] + Tachypnea(P2)
+[EVENT] - HeartRate(P2,95)
+[EVENT] - BloodPressure(P2,125)
+[EVENT] - OxygenSaturation(P2,96)
+[EVENT] - Temperature(P2,38.4)
+[EVENT] - RespiratoryRate(P2,18)
+[CHECK] requirements changed: +HighRisk(P2), +RequiresUrgentEvaluation(P2)
+[REPLAN] the old plan is dropped; reconsidering the whole situation
+[CYCLE] decision cycle 2
+[INPUT] t=6 | patients: 3 (2 waiting) | free doctors: 1/2 | free ER beds: 2 | free ICU beds: 1 | assignments: 1
+[ML] ML_Risk(P1,Critical,0.9) -> KB
+[DL] DL_Risk(P1,Critical,0.97) -> KB
+[ML] ML_Risk(P2,High,0.79) -> KB
+[DL] DL_Risk(P2,Low,0.92) -> KB
+[ML] ML_Risk(P3,Low,0.83) -> KB
+[REASONING] CriticalRisk(P1)  <= R3 {x/P1, p/0.97} from DL_Risk(P1,Critical,0.97)
+[REASONING] HighRisk(P2)  <= R5 {x/P2, p/0.79} from ML_Risk(P2,High,0.79)
+[REASONING] HighRisk(P1)  <= R7 {x/P1} from HasSymptom(P1,ChestPain), LowBloodPressure(P1)
+[REASONING] MediumRisk(P1)  <= R11 {x/P1} from HighTemperature(P1)
+[REASONING] MediumRisk(P2)  <= R11 {x/P2} from HighTemperature(P2)
+[REASONING] RequiresUrgentEvaluation(P2)  <= R12 {x/P2} from HighRisk(P2)
+[REASONING] RequiresUrgentEvaluation(P1)  <= R12 {x/P1} from HighRisk(P1)
+[REASONING] RequiresICU(P1)  <= R14 {x/P1} from CriticalRisk(P1)
+[REASONING] RequiresSpecialist(P1,Cardiology)  <= R15 {x/P1} from HasSymptom(P1,ChestPain), RequiresUrgentEvaluation(P1)
+[REASONING] RequiresERBed(P2)  <= R16 {x/P2} from HighRisk(P2)
+[REASONING] RequiresERBed(P1)  <= R16 {x/P1} from HighRisk(P1)
+[SEARCH] UCS: 6 states expanded, A*: 6 states expanded, optimal cost 13
+[SEARCH] P1 [Critical] bed=ICU1
+[SEARCH] P2 [High] doctor=D2  bed=ER1
+[SEARCH] P3 [Low] doctor=NONE
+[PLAN] 1. ReserveICUBed(P1,ICU1)
+[PLAN] 2. TransferToICU(P1,ICU1)
+[PLAN] 3. StartMonitoring(P1,ICU1)
+[PLAN] 4. Reevaluate(P1,D1)
+[PLAN] 5. AssignDoctor(P2,D2)
+[PLAN] 6. UrgentEvaluation(P2,D2)
+[PLAN] 7. ReserveERBed(P2,ER1)
+[PLAN] 8. TransferToERBed(P2,ER1)
+[PLAN] 9. StartMonitoring(P2,ER1)
+[PLAN] 10. Reevaluate(P2,D2)
+[PLAN] plan is valid: every precondition holds when its action is executed
+[EVENT] New measurements for P2
+[EVENT] + HeartRate(P2,124)
+[EVENT] + BloodPressure(P2,92)
+[EVENT] + OxygenSaturation(P2,89)
+[EVENT] + Temperature(P2,39.1)
+[EVENT] + RespiratoryRate(P2,26)
+[EVENT] + LowOxygen(P2)
+[EVENT] - HeartRate(P2,112)
+[EVENT] - BloodPressure(P2,104)
+[EVENT] - OxygenSaturation(P2,92)
+[EVENT] - Temperature(P2,38.8)
+[EVENT] - RespiratoryRate(P2,23)
+[CHECK] requirements changed: +CriticalRisk(P2), +RequiresICU(P2)
+[REPLAN] the old plan is dropped; reconsidering the whole situation
+[CYCLE] decision cycle 3
+[INPUT] t=7 | patients: 3 (2 waiting) | free doctors: 1/2 | free ER beds: 2 | free ICU beds: 1 | assignments: 1
+[ML] ML_Risk(P1,Critical,0.9) -> KB
+[DL] DL_Risk(P1,Critical,0.97) -> KB
+[ML] ML_Risk(P2,High,0.77) -> KB
+[DL] DL_Risk(P2,Critical,0.93) -> KB
+[ML] ML_Risk(P3,Low,0.83) -> KB
+[REASONING] CriticalRisk(P1)  <= R3 {x/P1, p/0.97} from DL_Risk(P1,Critical,0.97)
+[REASONING] CriticalRisk(P2)  <= R3 {x/P2, p/0.93} from DL_Risk(P2,Critical,0.93)
+[REASONING] HighRisk(P2)  <= R5 {x/P2, p/0.77} from ML_Risk(P2,High,0.77)
+[REASONING] HighRisk(P1)  <= R7 {x/P1} from HasSymptom(P1,ChestPain), LowBloodPressure(P1)
+[REASONING] MediumRisk(P1)  <= R11 {x/P1} from HighTemperature(P1)
+[REASONING] MediumRisk(P2)  <= R11 {x/P2} from HighTemperature(P2)
+[REASONING] RequiresUrgentEvaluation(P2)  <= R12 {x/P2} from HighRisk(P2)
+[REASONING] RequiresUrgentEvaluation(P1)  <= R12 {x/P1} from HighRisk(P1)
+[REASONING] RequiresICU(P1)  <= R14 {x/P1} from CriticalRisk(P1)
+[REASONING] RequiresICU(P2)  <= R14 {x/P2} from CriticalRisk(P2)
+[REASONING] RequiresSpecialist(P1,Cardiology)  <= R15 {x/P1} from HasSymptom(P1,ChestPain), RequiresUrgentEvaluation(P1)
+[REASONING] RequiresERBed(P2)  <= R16 {x/P2} from HighRisk(P2)
+[REASONING] RequiresERBed(P1)  <= R16 {x/P1} from HighRisk(P1)
+[SEARCH] UCS: 12 states expanded, A*: 12 states expanded, optimal cost 29
+[SEARCH] P1 [Critical] bed=ER1
+[SEARCH] P2 [Critical] doctor=D2  bed=ICU1
+[SEARCH] P3 [Low] doctor=NONE
+[PLAN] 1. ReserveERBed(P1,ER1)
+[PLAN] 2. TransferToERBed(P1,ER1)
+[PLAN] 3. StartMonitoring(P1,ER1)
+[PLAN] 4. Reevaluate(P1,D1)
+[PLAN] 5. AssignDoctor(P2,D2)
+[PLAN] 6. UrgentEvaluation(P2,D2)
+[PLAN] 7. ReserveICUBed(P2,ICU1)
+[PLAN] 8. TransferToICU(P2,ICU1)
+[PLAN] 9. StartMonitoring(P2,ICU1)
+[PLAN] 10. Reevaluate(P2,D2)
+[PLAN] plan is valid: every precondition holds when its action is executed
+[EVENT] New measurements for P2
+[EVENT] + HeartRate(P2,136)
+[EVENT] + BloodPressure(P2,80)
+[EVENT] + OxygenSaturation(P2,85)
+[EVENT] + Temperature(P2,39.3)
+[EVENT] + RespiratoryRate(P2,29)
+[EVENT] + LowBloodPressure(P2)
+[EVENT] - HeartRate(P2,124)
+[EVENT] - BloodPressure(P2,92)
+[EVENT] - OxygenSaturation(P2,89)
+[EVENT] - Temperature(P2,39.1)
+[EVENT] - RespiratoryRate(P2,26)
+[CHECK] remaining plan still valid and requirements unchanged -> continue
+[ACT] 3. ReserveERBed(P1,ER1)
+[ACT] 4. TransferToERBed(P1,ER1)
+[ACT] 5. StartMonitoring(P1,ER1)
+[ACT] 6. Reevaluate(P1,D1)
+[ACT] 7. AssignDoctor(P2,D2)
+[ACT] 8. UrgentEvaluation(P2,D2)
+[ACT] 9. ReserveICUBed(P2,ICU1)
+[ACT] 10. TransferToICU(P2,ICU1)
+[ACT] 11. StartMonitoring(P2,ICU1)
+[ACT] 12. Reevaluate(P2,D2)
+[DONE] 12 actions executed in 3 decision cycle(s)
+[DONE] t=13 | patients: 3 (1 waiting) | free doctors: 0/2 | free ER beds: 1 | free ICU beds: 0 | assignments: 4
+

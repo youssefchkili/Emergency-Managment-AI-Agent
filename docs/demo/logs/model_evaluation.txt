@@ -1,0 +1,27 @@
+Generating synthetic datasets in data/ ...
+
+=== Machine Learning (current measurements) ===
+DecisionTree           accuracy=0.888  precision=0.891  recall=0.889  F1=0.890
+RandomForest           accuracy=0.934  precision=0.934  recall=0.935  F1=0.935
+LogisticRegression     accuracy=0.936  precision=0.937  recall=0.937  F1=0.937
+KNN                    accuracy=0.922  precision=0.923  recall=0.922  F1=0.923
+
+Best model kept: LogisticRegression
+true\pred       Low   Medium     High Critical
+Low             117        4        0        0
+Medium            4      115        7        0
+High              0        3      120        9
+Critical          0        0        5      116
+
+=== Deep Learning (evolution over 5 measurements) ===
+LSTM (5 time steps)    accuracy=0.935  precision=0.936  recall=0.936  F1=0.935
+Baseline (last step)   accuracy=0.492  precision=0.489  recall=0.494  F1=0.484
+
+LSTM confusion matrix:
+true\pred       Low   Medium     High Critical
+Low              96        2        0        0
+Medium            2       96        4        0
+High              0        8       87        7
+Critical          0        0        3       95
+
+The baseline only sees the last measurement, so it cannot separate stable, slowly worsening and quickly worsening patients; the LSTM uses the trend.

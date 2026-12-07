@@ -9,6 +9,20 @@ planning and a dynamic agent loop.
 > (GL4 Artificial Intelligence project). It does **not** provide real medical
 > diagnosis or treatment recommendations.
 
+**Documents:** [project report](docs/report.md) ·
+[demonstration script](docs/demo/demo_script.md) ·
+[saved demo logs](docs/demo/logs/)
+
+## Demonstration
+
+```powershell
+python demo.py                          # complete scenario + 4 dynamic scenarios
+python demo.py -s icu --pause           # one scenario, pausing at each decision and event
+python demo.py --logs docs/demo/logs    # also save one log file per scenario
+```
+
+Scenarios: `complete`, `icu`, `new-patient`, `deterioration`, `doctor`.
+
 ## Installation (Windows / PowerShell)
 
 ```powershell
@@ -120,6 +134,8 @@ python -m pytest -q
 | `agent/replanning.py` | Event handling, plan invalidation checks, replanning and the execution loop |
 | `scenarios/` | Example scenario from the project statement and dynamic events |
 | `main.py` | Command-line entry point |
+| `demo.py` | Demonstration of the five scenarios (pause mode, log saving) |
+| `docs/` | Project report, demonstration script and saved logs |
 
 ## Project blocks
 
