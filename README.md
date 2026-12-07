@@ -9,9 +9,13 @@ planning and a dynamic agent loop.
 > (GL4 Artificial Intelligence project). It does **not** provide real medical
 > diagnosis or treatment recommendations.
 
-**Documents:** [project report](docs/report.md) ·
+**Documents:** [project report](docs/report.md) ([PDF](docs/report.pdf)) ·
+[slides](docs/slides/presentation.pptx) ·
 [demonstration script](docs/demo/demo_script.md) ·
 [saved demo logs](docs/demo/logs/)
+
+To rebuild them after a change: `python docs/build_pdf.py` (needs `pip install -r docs/requirements-docs.txt`
+and Chrome or Edge) and, in `docs/slides`, `npm install` then `npm run build` (needs Node.js).
 
 ## Demonstration
 
