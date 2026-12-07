@@ -20,18 +20,35 @@ pip install -r requirements.txt
 ## Run
 
 ```powershell
-# Show the environment and its symbolic facts
+# Complete scenario: patient information -> predictions -> reasoning -> allocation -> plan -> execution
 python main.py scenarios/base.json
 
-# Apply one or more events and see which facts change
-python main.py scenarios/base.json --event scenarios/events/icu_unavailable.json --event scenarios/events/p1_deteriorates.json
+# Dynamic scenario: the ICU bed becomes unavailable after 2 executed actions
+python main.py scenarios/base.json --event scenarios/events/icu_unavailable.json
 
-# Enter a new patient interactively
+# Choose when an event happens with FILE@STEP (after STEP executed actions)
+python main.py scenarios/base.json --event scenarios/events/new_critical_patient.json@3
+
+# Enter a new patient interactively before the agent starts
 python main.py scenarios/base.json --add-patient
 
 # Prove your own queries by resolution (variables are lowercase)
 python main.py scenarios/base.json --query "RequiresICU(P1)" --query "RequiresSpecialist(P1,s)"
 ```
+
+### How the agent works
+
+Each decision cycle makes every technique cooperate; none decides alone:
+
+```
+INPUT (state) -> ML / DL (ML_Risk, DL_Risk facts) -> KB + REASONING (risks, requirements)
+      -> SEARCH (A*: which doctor and bed for whom) -> PLAN (ordered STRIPS actions) -> ACT
+```
+
+During execution, each event updates the state; the agent re-runs learning and
+reasoning, checks the remaining plan with the validator and compares the
+requirements. If the plan became obsolete or the requirements changed, it
+starts a new decision cycle (`[REPLAN]`); otherwise it continues.
 
 Train the learning models and print their evaluation (models are also trained
 automatically the first time they are needed):
@@ -50,16 +67,21 @@ On that problem A* expands about 4 times fewer states than UCS for the same
 optimal cost; because the heuristic is recomputed in Python for every state,
 the wall-clock time can still be similar.
 
-The output of `main.py` shows, in order: objectives, environment facts, knowledge-base rules,
-a unification example, the ML/DL predictions inserted as `ML_Risk` / `DL_Risk`
-facts, every conclusion derived by forward chaining (rule +
-substitution + premises), the resolution trace of each query, and the resource
-allocation found by Search (UCS vs A* table, then the selected allocation), and
-the ordered action plan produced by Planning with its validation. After each
-event, the facts and the conclusions that changed are printed.
+The output of `main.py` shows, in order: objectives, environment facts,
+knowledge-base rules, a unification example, the agent's first decision cycle
+(each line tagged `[INPUT] [ML] [DL] [REASONING] [SEARCH] [PLAN]`), the
+resolution proofs on the agent's knowledge base, then the execution
+(`[ACT] [EVENT] [CHECK] [REPLAN] [DONE]`).
 
-Available events in `scenarios/events/`: `icu_unavailable`, `new_critical_patient`,
-`p1_deteriorates`, `doctor_unavailable`.
+Available events in `scenarios/events/`:
+
+| Event | What happens | Agent reaction |
+|-------|--------------|----------------|
+| `icu_unavailable` | ICU1 goes out of service | remaining plan obsolete -> P1 gets an ER bed |
+| `new_critical_patient` | critical P4 arrives | requirements changed -> new allocation for both critical patients (one ICU bed) |
+| `p2_deteriorates` | three worse measurements for P2 | ML/DL re-run, P2 becomes critical -> replan |
+| `doctor_unavailable` | D1 leaves | P1 loses its doctor -> replan with D2 |
+| `p1_deteriorates` | worse measurements for P1 | P1 already critical -> plan kept |
 
 ## Tests
 
@@ -75,7 +97,7 @@ python -m pytest -q
 | `environment/state.py` | `HospitalState`: the environment at one moment; every update returns a new state |
 | `environment/facts.py` | Converts the state into predicates such as `HasSymptom(P1,ChestPain)` |
 | `environment/interface.py` | JSON scenarios/events and interactive patient entry, with validation |
-| `environment/objectives.py` | Objectives of the agent (used later by Search and Planning) |
+| `environment/objectives.py` | Objectives of the agent (used by Search and Planning) |
 | `logic/terms.py` | Atoms, variables (lowercase) and Horn rules, with a text parser |
 | `logic/unification.py` | Unification with occurs check, substitution, renaming of variables |
 | `logic/knowledge_base.py` | Immutable knowledge base built from the environment state |
@@ -94,6 +116,8 @@ python -m pytest -q
 | `planning/actions.py` | STRIPS actions (preconditions, add, delete) and the initial planning state |
 | `planning/planner.py` | Goals from the allocation; BFS forward planning, most urgent patient first |
 | `planning/validator.py` | Simulates a plan and reports the first unsatisfied precondition |
+| `agent/agent.py` | `EmergencyAgent`: decision cycle (learn, reason, search, plan) and step-by-step execution |
+| `agent/replanning.py` | Event handling, plan invalidation checks, replanning and the execution loop |
 | `scenarios/` | Example scenario from the project statement and dynamic events |
 | `main.py` | Command-line entry point |
 
@@ -106,4 +130,4 @@ python -m pytest -q
 | 3 | Machine learning and deep learning | done |
 | 4 | Search and resource allocation | done |
 | 5 | Planning | done |
-| 6 | Integration and dynamic agent | todo |
+| 6 | Integration and dynamic agent | done |

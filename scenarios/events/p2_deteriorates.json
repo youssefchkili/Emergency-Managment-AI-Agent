@@ -1,0 +1,8 @@
+[
+  {"type": "update_vitals", "patient_id": "P2",
+   "vitals": {"heart_rate": 112, "systolic_bp": 104, "spo2": 92, "temperature": 38.8, "respiratory_rate": 23}},
+  {"type": "update_vitals", "patient_id": "P2",
+   "vitals": {"heart_rate": 124, "systolic_bp": 92, "spo2": 89, "temperature": 39.1, "respiratory_rate": 26}},
+  {"type": "update_vitals", "patient_id": "P2",
+   "vitals": {"heart_rate": 136, "systolic_bp": 80, "spo2": 85, "temperature": 39.3, "respiratory_rate": 29}}
+]

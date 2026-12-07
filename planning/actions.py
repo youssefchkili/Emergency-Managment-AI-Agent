@@ -10,6 +10,7 @@ describe HOW that configuration is reached, step by step.
 from dataclasses import dataclass
 
 from environment.entities import Bed, Doctor
+from environment.facts import state_to_facts
 from environment.state import HospitalState
 from logic.inference import InferenceResult
 from logic.terms import Atom, atom_to_str
@@ -121,16 +122,21 @@ def patient_actions(p: str, doctor: str | None, bed: str | None) -> list[GroundA
 
 def initial_facts(state: HospitalState, conclusions: InferenceResult,
                   progress: frozenset = frozenset()) -> Facts:
-    """Planning state: environment facts + derived conclusions + plan progress.
+    """Planning state: CURRENT environment facts + derived conclusions + plan progress.
 
     Assignments stored in the hospital state are expressed with the planning
-    predicates ``DoctorAssigned(P,D)`` and ``BedReserved(P,B)``.
+    predicates ``DoctorAssigned(P,D)`` and ``BedReserved(P,B)``, and
+    ``PatientWaiting(P)`` means "P has no doctor yet".
     """
-    facts = set(conclusions.facts) | set(progress)
+    facts = {f for f in state_to_facts(state) if f[0] != "PatientWaiting"}
+    facts |= set(conclusions.derived_facts()) | set(progress)
+    with_doctor = set()
     for a in state.assignments:
         resource = state.get_resource(a.resource_id)
         if isinstance(resource, Doctor):
             facts.add(("DoctorAssigned", a.patient_id, a.resource_id))
+            with_doctor.add(a.patient_id)
         elif isinstance(resource, Bed):
             facts.add(("BedReserved", a.patient_id, a.resource_id))
+    facts |= {("PatientWaiting", p.id) for p in state.patients if p.id not in with_doctor}
     return frozenset(facts)
