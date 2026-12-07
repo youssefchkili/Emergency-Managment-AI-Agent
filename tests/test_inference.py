@@ -87,7 +87,6 @@ def test_new_critical_patient_event_updates_conclusions():
     assert result.holds(("RequiresICU", "P4"))
 
 
-def test_assigned_patient_no_longer_requires_doctor():
-    state = load_scenario(SCENARIOS / "base.json").assign("P3", "D2")
-    result = forward_chain(KnowledgeBase.from_state(state))
-    assert not result.holds(("RequiresDoctor", "P3"))
+def test_every_patient_requires_a_doctor():
+    result = forward_chain(KnowledgeBase.from_state(load_scenario(SCENARIOS / "base.json")))
+    assert all(result.holds(("RequiresDoctor", p)) for p in ("P1", "P2", "P3"))

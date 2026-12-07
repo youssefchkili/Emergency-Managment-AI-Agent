@@ -31,7 +31,7 @@ RULE_TEXTS = (
     "R16: HighRisk(x) -> RequiresERBed(x)",
     "R17: MediumRisk(x) -> RequiresERBed(x)",
     "R18: HasSymptom(x,AbdominalPain) -> RequiresExamination(x)",
-    "R19: PatientWaiting(x) -> RequiresDoctor(x)",
+    "R19: Patient(x) -> RequiresDoctor(x)",  # Search checks whether a doctor is already assigned
 )
 
 RULES = tuple(parse_rule(text) for text in RULE_TEXTS)
