@@ -10,7 +10,8 @@ ML/DL evidence of Block 3) and the free resources of the current state.
 * **Initial state**: ``()`` - nothing decided yet.
 * **Actions**: for the next slot, ``AssignDoctor(P,D)``, ``ReserveICUBed(P,B)``,
   ``ReserveERBed(P,B)`` with a FREE resource not used yet in this state, or
-  ``LeaveDoctorUnassigned(P)`` / ``LeaveBedUnassigned(P)``.
+  ``LeaveDoctorUnassigned(P)`` / ``LeaveBedUnassigned(P)``. ICU beds are only
+  offered to patients that the reasoning says require the ICU.
 * **Transition**: append the chosen resource to the state.
 * **Goal test**: every slot decided AND every critical patient received a doctor
   and a bed. No resource can be used twice, by construction of the actions.
@@ -20,8 +21,8 @@ ML/DL evidence of Block 3) and the free resources of the current state.
       and waiting is worse the more critical the patient is);
     - fallback penalties x priority when a weaker resource replaces the right
       one (ER bed instead of ICU bed, general doctor instead of specialist);
-    - SCARCE_USE_PENALTY when an ICU bed or a specialist is used for a patient
-      who does not need it (it may be missing for the next critical patient).
+    - SCARCE_USE_PENALTY when a specialist is used for a patient who does not
+      need one (they may be missing for the next critical patient).
 """
 from dataclasses import dataclass
 
@@ -152,7 +153,8 @@ class AllocationProblem:
             options.append(Action("LeaveDoctorUnassigned", needs.patient_id, None, UNMET_PENALTY * p))
         else:
             options = [Action(f"Reserve{b.type}Bed", needs.patient_id, b.id, self._bed_cost(b, needs))
-                       for b in self.beds if b.id not in used]
+                       for b in self.beds
+                       if b.id not in used and (b.type != ICU_BED or needs.bed == ICU_BED)]
             options.append(Action("LeaveBedUnassigned", needs.patient_id, None, UNMET_PENALTY * p))
         return options
 
@@ -168,8 +170,6 @@ class AllocationProblem:
     def _bed_cost(bed: Bed, needs: PatientNeeds) -> int:
         if needs.bed == ICU_BED and bed.type != ICU_BED:
             return BASE_COST + ICU_FALLBACK_PENALTY * needs.priority
-        if needs.bed != ICU_BED and bed.type == ICU_BED:
-            return BASE_COST + SCARCE_USE_PENALTY
         return BASE_COST
 
     def allocation(self, state: State) -> dict[str, dict[str, str | None]]:
