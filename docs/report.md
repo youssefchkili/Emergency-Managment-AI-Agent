@@ -51,7 +51,7 @@ own git branch and merged after all tests passed.
 ## 2. Architecture of the agent
 
 ```mermaid
-flowchart LR
+flowchart TB
     IN[JSON scenario / events / CLI] --> ENV[HospitalState<br/>Block 1]
     ENV --> FACTS[Symbolic facts]
     ENV --> ML[ML model<br/>current vitals]
