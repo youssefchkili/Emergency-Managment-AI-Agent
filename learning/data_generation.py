@@ -50,7 +50,7 @@ SEQUENCE_TRENDS = {
 }
 SEQUENCE_NOISE = (3.0, 3.0, 0.8)  # measurement noise (std) of hr, bp, spo2
 NORMAL_FINAL = ((70, 90), (115, 135), (96, 99))     # final values of Low patients
-ABNORMAL_FINAL = ((105, 135), (80, 100), (86, 93))  # shared by Medium, High and Critical
+ABNORMAL_FINAL = ((105, 150), (70, 100), (80, 93))  # shared by Medium, High and Critical
 
 
 def generate_tabular(n: int = 2000, seed: int = 42) -> tuple[np.ndarray, np.ndarray]:

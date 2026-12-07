@@ -76,6 +76,13 @@ def test_dl_detects_p1_deterioration(base_state):
     assert probability >= CONFIDENCE_THRESHOLD
 
 
+def test_dl_still_critical_after_p1_deteriorates(base_state):
+    from environment.interface import apply_event, load_events
+    (event,) = load_events(SCENARIOS / "events" / "p1_deteriorates.json")
+    worse, _ = apply_event(base_state, event)
+    assert dl_model.predict(worse.get_patient("P1").history)[0] == "Critical"
+
+
 def test_dl_needs_enough_history(base_state):
     assert dl_model.predict(base_state.get_patient("P3").history) is None
 
