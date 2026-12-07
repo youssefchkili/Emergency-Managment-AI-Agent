@@ -43,11 +43,12 @@ TABULAR_PROFILES = {
 
 # Per risk level: change per time step of (hr, bp, spo2), as (low, high) ranges.
 SEQUENCE_TRENDS = {
-    "Low":      ((-2.0, 0.5), (-0.5, 2.0), (-0.2, 0.3)),
-    "Medium":   ((-1.0, 1.0), (-1.0, 1.0), (-0.3, 0.3)),
-    "High":     ((2.0, 4.0), (-4.0, -2.0), (-1.2, -0.5)),
-    "Critical": ((5.0, 9.0), (-9.0, -5.0), (-3.0, -1.5)),
+    "Low":      ((-2.5, 1.0), (-1.0, 2.5), (-0.3, 0.4)),
+    "Medium":   ((-1.5, 2.0), (-2.0, 1.5), (-0.5, 0.3)),
+    "High":     ((1.5, 5.0), (-5.0, -1.5), (-1.4, -0.4)),
+    "Critical": ((4.5, 9.0), (-9.0, -4.5), (-3.0, -1.2)),
 }
+SEQUENCE_NOISE = (3.0, 3.0, 0.8)  # measurement noise (std) of hr, bp, spo2
 NORMAL_FINAL = ((70, 90), (115, 135), (96, 99))     # final values of Low patients
 ABNORMAL_FINAL = ((105, 135), (80, 100), (86, 93))  # shared by Medium, High and Critical
 
@@ -93,7 +94,7 @@ def generate_sequences(n: int = 1600, seed: int = 7) -> tuple[np.ndarray, np.nda
     rng = np.random.default_rng(seed)
     labels = np.array([RISK_LEVELS[i % 4] for i in range(n)])
     sequences = np.stack([_sequence(label, rng) for label in labels])
-    return sequences, labels
+    return sequences, _add_label_noise(labels, rng)
 
 
 def _sequence(label: str, rng: np.random.Generator) -> np.ndarray:
@@ -101,7 +102,7 @@ def _sequence(label: str, rng: np.random.Generator) -> np.ndarray:
     final = np.array([rng.uniform(*r) for r in final_ranges])
     slope = np.array([rng.uniform(*r) for r in SEQUENCE_TRENDS[label]])
     steps_before_end = np.arange(SEQUENCE_STEPS - 1, -1, -1)[:, None]  # 4, 3, 2, 1, 0
-    values = final - slope * steps_before_end + rng.normal(0, [1.5, 1.5, 0.4], (SEQUENCE_STEPS, 3))
+    values = final - slope * steps_before_end + rng.normal(0, SEQUENCE_NOISE, (SEQUENCE_STEPS, 3))
     values[:, 2] = np.clip(values[:, 2], 70, 100)
     return np.round(values, 1)
 
