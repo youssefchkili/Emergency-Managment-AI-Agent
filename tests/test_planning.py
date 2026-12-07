@@ -109,3 +109,16 @@ def test_planning_continues_from_existing_assignments(base_state):
     assert "AssignDoctor(P1,D1)" not in steps
     assert "UrgentEvaluation(P1,D1)" in steps
     assert validate_plan(plan.steps, start).valid
+
+
+def test_planning_transfers_to_new_bed_even_if_already_reevaluated(base_state):
+    state = base_state.assign("P1", "D1")
+    conclusions = forward_chain(KnowledgeBase.from_state(state))
+    progress = frozenset({("Evaluated", "P1"), ("InBed", "P1", "ER1"),
+                          ("Monitored", "P1"), ("Reevaluated", "P1")})
+    start = initial_facts(state, conclusions, progress)
+    plan = make_plan(state, conclusions, {"P1": {"doctor": "D1", "bed": "ICU1"}}, start)
+    steps = names(plan)
+    assert "ReserveICUBed(P1,ICU1)" in steps
+    assert "TransferToICU(P1,ICU1)" in steps
+    assert validate_plan(plan.steps, start).valid

@@ -57,6 +57,16 @@ def test_release_frees_resource(state):
     new_state = state.assign("P2", "ER1").release("P2", "ER1")
     assert new_state.get_resource("ER1").available
     assert new_state.assignments == ()
+    assert new_state.get_patient("P2").status == WAITING
+
+
+def test_release_updates_status_based_on_remaining_resources(state):
+    in_icu = state.assign("P1", "D1").assign("P1", "ICU1")
+    assert in_icu.get_patient("P1").status == IN_ICU
+    after_icu_left = in_icu.release("P1", "ICU1")
+    assert after_icu_left.get_patient("P1").status == UNDER_TREATMENT
+    after_all_left = after_icu_left.release("P1", "D1")
+    assert after_all_left.get_patient("P1").status == WAITING
 
 
 def test_release_unknown_assignment_fails(state):

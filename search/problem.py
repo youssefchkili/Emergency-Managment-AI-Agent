@@ -108,19 +108,23 @@ def needs_from_conclusions(state: HospitalState, result: InferenceResult) -> tup
 class AllocationProblem:
     """Search problem: assign free doctors and beds to the patients' needs."""
 
-    def __init__(self, needs: tuple[PatientNeeds, ...], state: HospitalState):
+    def __init__(self, needs: tuple[PatientNeeds, ...], state: HospitalState,
+                 require_critical: bool = True):
         self.needs = needs
         self.doctors = state.available_doctors()
         self.beds = state.available_beds()
+        self.require_critical = require_critical
         self.slots = tuple(Slot(n, kind) for n in needs
                            for kind, wanted in ((DOCTOR, n.doctor), (BED, n.bed)) if wanted)
         self.initial_state: State = ()
 
     # ------------------------------------------------------------ search interface
     def is_goal(self, state: State) -> bool:
-        """All slots decided and every critical patient has a doctor and a bed."""
+        """All slots decided; when ``require_critical`` is True, critical patients must be served."""
         if len(state) != len(self.slots):
             return False
+        if not self.require_critical:
+            return True
         return all(choice is not None for slot, choice in zip(self.slots, state)
                    if slot.needs.risk == "Critical")
 

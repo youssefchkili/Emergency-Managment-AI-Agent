@@ -135,12 +135,20 @@ class HospitalState:
         return state
 
     def release(self, patient_id: str, resource_id: str) -> "HospitalState":
-        """Free a resource that was assigned to a patient."""
+        """Free a resource that was assigned to a patient and update patient status."""
         assignment = Assignment(patient_id, resource_id)
         if assignment not in self.assignments:
             raise ValueError(f"{resource_id} is not assigned to {patient_id}")
         remaining = tuple(a for a in self.assignments if a != assignment)
-        return replace(self, assignments=remaining).set_availability(resource_id, True)
+        state = replace(self, assignments=remaining).set_availability(resource_id, True)
+        remaining_resources = [state.get_resource(r) for r in state.resources_of(patient_id)]
+        if any(isinstance(r, Bed) and r.type == ICU_BED for r in remaining_resources):
+            new_status = IN_ICU
+        elif remaining_resources:
+            new_status = UNDER_TREATMENT
+        else:
+            new_status = WAITING
+        return state.set_patient_status(patient_id, new_status)
 
     # ------------------------------------------------------------ helpers
     def _replace_patient(self, updated: Patient) -> "HospitalState":

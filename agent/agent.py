@@ -81,14 +81,23 @@ class EmergencyAgent:
         return self.plan
 
     def _search(self, conclusions: InferenceResult) -> dict:
-        problem = AllocationProblem(needs_from_conclusions(self.state, conclusions), self.state)
+        needs = needs_from_conclusions(self.state, conclusions)
+        problem = AllocationProblem(needs, self.state)
         ucs, astar = uniform_cost_search(problem), astar_search(problem)
         self.log("SEARCH", f"UCS: {ucs.expanded} states expanded, A*: {astar.expanded} "
                            f"states expanded, optimal cost {astar.cost}")
         for line in format_allocation(problem, astar).splitlines():
             if not line.strip().startswith("actions:"):
                 self.log("SEARCH", line.strip())
-        return problem.allocation(astar.goal) if astar.found else {}
+        if astar.found:
+            return problem.allocation(astar.goal)
+        fallback = AllocationProblem(needs, self.state, require_critical=False)
+        best_effort = astar_search(fallback)
+        self.log("SEARCH", f"falling back to best-effort allocation (cost {best_effort.cost})")
+        for line in format_allocation(fallback, best_effort).splitlines():
+            if not line.strip().startswith("actions:"):
+                self.log("SEARCH", line.strip())
+        return fallback.allocation(best_effort.goal) if best_effort.found else {}
 
     def _log_evidence(self, evidence: list[Evidence]) -> None:
         for item in evidence:
