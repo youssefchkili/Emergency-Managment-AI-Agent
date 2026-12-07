@@ -17,17 +17,45 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+## Run
+
+```powershell
+# Show the environment and its symbolic facts
+python main.py scenarios/base.json
+
+# Apply one or more events and see which facts change
+python main.py scenarios/base.json --event scenarios/events/icu_unavailable.json --event scenarios/events/p1_deteriorates.json
+
+# Enter a new patient interactively
+python main.py scenarios/base.json --add-patient
+```
+
+Available events in `scenarios/events/`: `icu_unavailable`, `new_critical_patient`,
+`p1_deteriorates`, `doctor_unavailable`.
+
 ## Tests
 
 ```powershell
 python -m pytest -q
 ```
 
+## Project structure
+
+| Path | Role |
+|------|------|
+| `environment/entities.py` | Patients, doctors, nurses, beds, equipment (immutable dataclasses) |
+| `environment/state.py` | `HospitalState`: the environment at one moment; every update returns a new state |
+| `environment/facts.py` | Converts the state into predicates such as `HasSymptom(P1,ChestPain)` |
+| `environment/interface.py` | JSON scenarios/events and interactive patient entry, with validation |
+| `environment/objectives.py` | Objectives of the agent (used later by Search and Planning) |
+| `scenarios/` | Example scenario from the project statement and dynamic events |
+| `main.py` | Command-line entry point |
+
 ## Project blocks
 
 | Block | Topic | Status |
 |-------|-------|--------|
-| 1 | Agent, environment and knowledge representation | in progress |
+| 1 | Agent, environment and knowledge representation | done |
 | 2 | Logical reasoning, deduction, unification, resolution | todo |
 | 3 | Machine learning and deep learning | todo |
 | 4 | Search and resource allocation | todo |
