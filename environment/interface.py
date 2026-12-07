@@ -151,12 +151,13 @@ def apply_event(state: HospitalState, event: dict) -> tuple[HospitalState, str]:
 
 
 # ------------------------------------------------------------------ interactive entry
-def prompt_patient(ask: Callable[[str], str] = input) -> Patient:
+def prompt_patient(ask: Callable[[str], str] | None = None) -> Patient:
     """Ask the user for a patient's data on the command line.
 
     ``ask`` is the function used to read answers (``input`` by default),
     which makes this function easy to test.
     """
+    ask = ask or input
     data = {
         "id": ask("Patient id (e.g. P4): ").strip(),
         "age": _ask_number(ask, "Age: ", int),
