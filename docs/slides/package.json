@@ -1,0 +1,7 @@
+{
+  "name": "emergency-agent-slides",
+  "private": true,
+  "description": "Builds the presentation deck (docs/slides/presentation.pptx)",
+  "scripts": { "build": "node build_slides.js" },
+  "dependencies": { "jszip": "^3.10.1", "pptxgenjs": "^3.12.0" }
+}

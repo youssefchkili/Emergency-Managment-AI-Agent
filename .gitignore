@@ -8,3 +8,7 @@ __pycache__/
 # Trained models (re-created automatically)
 models/*.pt
 models/*.joblib
+
+# Documentation build
+node_modules/
+docs/report.html
