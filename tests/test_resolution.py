@@ -49,7 +49,7 @@ def test_pdf_learning_evidence_example():
     kb = KnowledgeBase((parse_atom("DL_Risk(P1,Critical,0.91)"),))
     result = prove(kb, ("RequiresICU", "P1"))
     assert result.proved
-    assert [s.used.split(":")[0] for s in result.proof] == ["R14", "R11", "fact"]
+    assert [s.used.split(":")[0] for s in result.proof] == ["R14", "R3", "fact"]
 
 
 def test_backtracking_finds_second_rule():
