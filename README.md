@@ -40,10 +40,21 @@ automatically the first time they are needed):
 python -m learning.train
 ```
 
+Compare UCS and A* on a larger synthetic allocation problem:
+
+```powershell
+python -m search.compare
+```
+
+On that problem A* expands about 4 times fewer states than UCS for the same
+optimal cost; because the heuristic is recomputed in Python for every state,
+the wall-clock time can still be similar.
+
 The output of `main.py` shows, in order: objectives, environment facts, knowledge-base rules,
 a unification example, the ML/DL predictions inserted as `ML_Risk` / `DL_Risk`
 facts, every conclusion derived by forward chaining (rule +
-substitution + premises), and the resolution trace of each query. After each
+substitution + premises), the resolution trace of each query, and the resource
+allocation found by Search (UCS vs A* table, then the selected allocation). After each
 event, the facts and the conclusions that changed are printed.
 
 Available events in `scenarios/events/`: `icu_unavailable`, `new_critical_patient`,
@@ -75,6 +86,10 @@ python -m pytest -q
 | `learning/dl_model.py` | LSTM on the last 5 measurements, compared with a last-step baseline |
 | `learning/bridge.py` | Predictions -> `ML_Risk` / `DL_Risk` facts (confidence >= 0.6) in the KB |
 | `learning/train.py` | Generates data, trains and evaluates both models |
+| `search/problem.py` | Allocation problem: needs from the KB, states, actions, goal test, cost, heuristic |
+| `search/best_first.py` | Generic best-first search with statistics |
+| `search/ucs.py`, `search/astar.py` | Uniform Cost Search (f = g) and A* (f = g + h) |
+| `search/compare.py` | Comparison table (time, expanded states, cost) |
 | `scenarios/` | Example scenario from the project statement and dynamic events |
 | `main.py` | Command-line entry point |
 
@@ -85,6 +100,6 @@ python -m pytest -q
 | 1 | Agent, environment and knowledge representation | done |
 | 2 | Logical reasoning, deduction, unification, resolution | done |
 | 3 | Machine learning and deep learning | done |
-| 4 | Search and resource allocation | todo |
+| 4 | Search and resource allocation | done |
 | 5 | Planning | todo |
 | 6 | Integration and dynamic agent | todo |
