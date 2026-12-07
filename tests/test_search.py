@@ -95,9 +95,17 @@ def test_no_solution_when_no_bed_at_all(base_state):
     state = base_state
     for bed in ("ER1", "ER2", "ICU1"):
         state = state.set_availability(bed, False)
-    result = astar_search(problem_for(state))
+    problem = problem_for(state)
+    result = astar_search(problem)
     assert not result.found
-    assert "no valid allocation" in format_allocation(problem_for(state), result)
+    assert "no valid allocation" in format_allocation(problem, result)
+
+    # Best-effort fallback still assigns available doctors even when beds are exhausted
+    needs = needs_from_conclusions(state, forward_chain(KnowledgeBase.from_state(state)))
+    fallback = AllocationProblem(needs, state, require_critical=False)
+    best_effort = astar_search(fallback)
+    assert best_effort.found
+    assert fallback.allocation(best_effort.goal)["P1"]["doctor"] == "D1"
 
 
 def test_comparison_table(base_state):

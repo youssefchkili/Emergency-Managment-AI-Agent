@@ -101,3 +101,18 @@ def test_events_after_the_end_of_the_plan_are_applied(agent):
     assert journal_has(agent, "+RequiresICU(P4)")
     # every doctor and bed is already in use: the agent reports it cannot serve P4
     assert journal_has(agent, "no valid allocation")
+
+
+def test_agent_best_effort_fallback_allocates_free_bed_when_doctors_busy():
+    state = load_scenario(SCENARIOS / "base.json")
+    for doc in ("D1", "D2"):
+        state = state.set_availability(doc, False)
+    agent = EmergencyAgent(
+        state,
+        ml_predict=lambda p: ("Critical", 0.9) if p.id == "P1" else ("Low", 0.8),
+        dl_predict=lambda _h: None,
+        output=lambda _line: None,
+    )
+    plan = agent.decide()
+    assert any(line.startswith("[SEARCH] falling back to best-effort allocation") for line in agent.journal)
+    assert any(str(a) == "ReserveICUBed(P1,ICU1)" for a in plan)

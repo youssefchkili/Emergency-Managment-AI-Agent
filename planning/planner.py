@@ -38,9 +38,9 @@ class Plan:
 def patient_goal(p: str, doctor: str | None, bed: str | None) -> frozenset:
     """Goal facts for one patient given the resources it receives."""
     if doctor and bed:
-        return frozenset({("Reevaluated", p)})
+        return frozenset({("DoctorAssigned", p, doctor), ("InBed", p, bed), ("Reevaluated", p)})
     if doctor:
-        return frozenset({("Evaluated", p)})
+        return frozenset({("DoctorAssigned", p, doctor), ("Evaluated", p)})
     if bed:
         return frozenset({("BedReserved", p, bed)})
     return frozenset()
