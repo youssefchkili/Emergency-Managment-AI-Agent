@@ -1,1 +1,7 @@
 pytest
+numpy
+scikit-learn
+joblib
+# Deep Learning. CPU-only build (smaller download):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
