@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# Trained models (re-created automatically)
+models/*.pt
+models/*.joblib
+
+# Local tooling
+.claude/
+CLAUDE.md
+MASTER_PROMPT.md
