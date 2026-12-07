@@ -21,6 +21,9 @@ from logic.terms import atom_to_str, parse_atom
 from logic.unification import substitution_to_str, unify
 from search.compare import format_allocation, format_table, run_both
 from search.problem import AllocationProblem, needs_from_conclusions
+from planning.actions import initial_facts
+from planning.planner import make_plan
+from planning.validator import validate_plan
 
 DISCLAIMER = ("Educational simulation only - this program does NOT provide real "
               "medical diagnosis or treatment advice.")
@@ -93,8 +96,11 @@ def print_resolution(kb: KnowledgeBase, queries: list[str]) -> None:
             print("  " + line)
 
 
-def print_search(state: HospitalState, conclusions: InferenceResult) -> None:
-    """Formulate the allocation problem from the conclusions, solve it with UCS and A*."""
+def print_search(state: HospitalState, conclusions: InferenceResult) -> dict:
+    """Formulate the allocation problem from the conclusions, solve it with UCS and A*.
+
+    Return the allocation selected by A* (empty if no valid allocation exists).
+    """
     problem = AllocationProblem(needs_from_conclusions(state, conclusions), state)
     for need in problem.needs:
         wanted = [f"doctor ({need.specialty or 'any'})" if need.doctor else "",
@@ -104,6 +110,15 @@ def print_search(state: HospitalState, conclusions: InferenceResult) -> None:
     print(format_table(results))
     print("Selected allocation (A*):")
     print(format_allocation(problem, results[1]))
+    return problem.allocation(results[1].goal) if results[1].found else {}
+
+
+def print_plan(state: HospitalState, conclusions: InferenceResult, allocation: dict) -> None:
+    """Build the action plan for the allocation and check it with the validator."""
+    start = initial_facts(state, conclusions)
+    plan = make_plan(state, conclusions, allocation, start)
+    print("\n".join(plan.lines()))
+    print("Validation: " + validate_plan(plan.steps, start).message())
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -139,7 +154,9 @@ def show_initial(state: HospitalState, args: argparse.Namespace) -> InferenceRes
     print_section("RESOLUTION")
     print_resolution(kb, args.query or list(DEFAULT_QUERIES))
     print_section("SEARCH (resource allocation)")
-    print_search(state, result)
+    allocation = print_search(state, result)
+    print_section("PLAN (ordered actions)")
+    print_plan(state, result, allocation)
     return result
 
 
@@ -155,7 +172,9 @@ def apply_change(state: HospitalState, new_state: HospitalState, title: str,
     print("Reasoning update:")
     print_reasoning_changes(conclusions, new_conclusions)
     print("Search update:")
-    print_search(new_state, new_conclusions)
+    allocation = print_search(new_state, new_conclusions)
+    print("Plan update:")
+    print_plan(new_state, new_conclusions, allocation)
     return new_conclusions
 
 
