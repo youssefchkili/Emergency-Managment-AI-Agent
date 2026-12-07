@@ -1,0 +1,12 @@
+{
+  "type": "new_patient",
+  "patient": {
+    "id": "P4",
+    "age": 80,
+    "symptoms": ["ChestPain", "ShortnessOfBreath"],
+    "history": [
+      {"heart_rate": 128, "systolic_bp": 88, "spo2": 88, "temperature": 38.6, "respiratory_rate": 26}
+    ],
+    "vitals": {"heart_rate": 140, "systolic_bp": 75, "spo2": 84, "temperature": 38.9, "respiratory_rate": 30}
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "description": "End-to-end example of the project statement: 3 patients, 2 doctors, 2 ER beds, 1 ICU bed (synthetic data).",
+  "patients": [
+    {
+      "id": "P1",
+      "age": 72,
+      "symptoms": ["ChestPain", "ShortnessOfBreath"],
+      "history": [
+        {"heart_rate": 105, "systolic_bp": 110, "spo2": 95, "temperature": 38.2, "respiratory_rate": 20},
+        {"heart_rate": 112, "systolic_bp": 105, "spo2": 93, "temperature": 38.5, "respiratory_rate": 22},
+        {"heart_rate": 118, "systolic_bp": 98, "spo2": 91, "temperature": 38.8, "respiratory_rate": 24},
+        {"heart_rate": 125, "systolic_bp": 90, "spo2": 89, "temperature": 39.0, "respiratory_rate": 25}
+      ],
+      "vitals": {"heart_rate": 132, "systolic_bp": 84, "spo2": 87, "temperature": 39.0, "respiratory_rate": 26}
+    },
+    {
+      "id": "P2",
+      "age": 45,
+      "symptoms": ["Fever"],
+      "history": [
+        {"heart_rate": 94, "systolic_bp": 124, "spo2": 97, "temperature": 38.3, "respiratory_rate": 18}
+      ],
+      "vitals": {"heart_rate": 95, "systolic_bp": 125, "spo2": 96, "temperature": 38.4, "respiratory_rate": 18}
+    },
+    {
+      "id": "P3",
+      "age": 30,
+      "symptoms": ["AbdominalPain"],
+      "vitals": {"heart_rate": 85, "systolic_bp": 120, "spo2": 98, "temperature": 37.0, "respiratory_rate": 16}
+    }
+  ],
+  "doctors": [
+    {"id": "D1", "specialty": "Cardiology"},
+    {"id": "D2", "specialty": "General"}
+  ],
+  "nurses": [
+    {"id": "N1"},
+    {"id": "N2"}
+  ],
+  "beds": [
+    {"id": "ER1", "type": "ER"},
+    {"id": "ER2", "type": "ER"},
+    {"id": "ICU1", "type": "ICU"}
+  ],
+  "equipment": [
+    {"id": "V1", "kind": "Ventilator"},
+    {"id": "M1", "kind": "CardiacMonitor"}
+  ]
+}
