@@ -33,8 +33,16 @@ python main.py scenarios/base.json --add-patient
 python main.py scenarios/base.json --query "RequiresICU(P1)" --query "RequiresSpecialist(P1,s)"
 ```
 
-The output shows, in order: objectives, environment facts, knowledge-base rules,
-a unification example, every conclusion derived by forward chaining (rule +
+Train the learning models and print their evaluation (models are also trained
+automatically the first time they are needed):
+
+```powershell
+python -m learning.train
+```
+
+The output of `main.py` shows, in order: objectives, environment facts, knowledge-base rules,
+a unification example, the ML/DL predictions inserted as `ML_Risk` / `DL_Risk`
+facts, every conclusion derived by forward chaining (rule +
 substitution + premises), and the resolution trace of each query. After each
 event, the facts and the conclusions that changed are printed.
 
@@ -62,6 +70,11 @@ python -m pytest -q
 | `logic/rules.py` | Domain rules (risk, ICU, specialist, beds, ML/DL evidence) |
 | `logic/inference.py` | Forward chaining (deduction) with inference trace and proof trees |
 | `logic/resolution.py` | Resolution refutation (SLD) with step-by-step trace |
+| `learning/data_generation.py` | Synthetic tabular and time-series datasets (fixed seed), saved in `data/` |
+| `learning/ml_model.py` | Decision Tree, Random Forest, Logistic Regression, k-NN on current vitals; best kept |
+| `learning/dl_model.py` | LSTM on the last 5 measurements, compared with a last-step baseline |
+| `learning/bridge.py` | Predictions -> `ML_Risk` / `DL_Risk` facts (confidence >= 0.6) in the KB |
+| `learning/train.py` | Generates data, trains and evaluates both models |
 | `scenarios/` | Example scenario from the project statement and dynamic events |
 | `main.py` | Command-line entry point |
 
@@ -71,7 +84,7 @@ python -m pytest -q
 |-------|-------|--------|
 | 1 | Agent, environment and knowledge representation | done |
 | 2 | Logical reasoning, deduction, unification, resolution | done |
-| 3 | Machine learning and deep learning | todo |
+| 3 | Machine learning and deep learning | done |
 | 4 | Search and resource allocation | todo |
 | 5 | Planning | todo |
 | 6 | Integration and dynamic agent | todo |

@@ -13,6 +13,7 @@ from environment.facts import diff_facts, fact_to_str, state_to_facts
 from environment.interface import apply_event, load_events, load_scenario, prompt_patient
 from environment.objectives import describe_objectives
 from environment.state import HospitalState
+from learning.bridge import Evidence, add_evidence, collect_evidence
 from logic.inference import InferenceResult, forward_chain
 from logic.knowledge_base import KnowledgeBase
 from logic.resolution import prove
@@ -52,9 +53,17 @@ def print_unification_example() -> None:
     print(f"unify({atom_to_str(a)}, {atom_to_str(b)}) = {substitution_to_str(unify(a, b))}")
 
 
-def reason(state: HospitalState) -> InferenceResult:
-    """Build the KB from the state and derive every conclusion."""
-    return forward_chain(KnowledgeBase.from_state(state))
+def build_kb(state: HospitalState) -> tuple[KnowledgeBase, list[Evidence]]:
+    """KB describing the state, enriched with the ML/DL predictions."""
+    evidence = collect_evidence(state)
+    return add_evidence(KnowledgeBase.from_state(state), evidence), evidence
+
+
+def print_evidence(evidence: list[Evidence]) -> None:
+    """Print each prediction and whether it entered the Knowledge Base."""
+    for item in evidence:
+        status = "-> added to KB" if item.is_confident else "(ignored: low confidence)"
+        print(f"  {atom_to_str(item.fact):<32} {status}")
 
 
 def print_reasoning(result: InferenceResult) -> None:
@@ -74,9 +83,8 @@ def print_reasoning_changes(before: InferenceResult, after: InferenceResult) -> 
         print("  (no change in the conclusions)")
 
 
-def print_resolution(state: HospitalState, queries: list[str]) -> None:
+def print_resolution(kb: KnowledgeBase, queries: list[str]) -> None:
     """Prove each query by resolution and print the trace."""
-    kb = KnowledgeBase.from_state(state)
     for text in queries:
         print()
         for line in prove(kb, parse_atom(text)).trace():
@@ -107,11 +115,14 @@ def show_initial(state: HospitalState, args: argparse.Namespace) -> InferenceRes
         print(f"  {rule}")
     print_section("UNIFICATION")
     print_unification_example()
+    print_section("LEARNING (ML: current vitals, DL: evolution)")
+    kb, evidence = build_kb(state)
+    print_evidence(evidence)
     print_section("REASONING (forward chaining)")
-    result = reason(state)
+    result = forward_chain(kb)
     print_reasoning(result)
     print_section("RESOLUTION")
-    print_resolution(state, args.query or list(DEFAULT_QUERIES))
+    print_resolution(kb, args.query or list(DEFAULT_QUERIES))
     return result
 
 
@@ -120,7 +131,10 @@ def apply_change(state: HospitalState, new_state: HospitalState, title: str,
     """Print what an environment change does to the facts and to the conclusions."""
     print_section(title)
     print_changes(state, new_state)
-    new_conclusions = reason(new_state)
+    kb, evidence = build_kb(new_state)
+    print("Learning update:")
+    print_evidence(evidence)
+    new_conclusions = forward_chain(kb)
     print("Reasoning update:")
     print_reasoning_changes(conclusions, new_conclusions)
     return new_conclusions
