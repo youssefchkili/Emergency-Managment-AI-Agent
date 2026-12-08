@@ -38,6 +38,17 @@ def test_decision_cycle_uses_every_component(agent):
     assert validate_plan(plan, initial_facts(agent.state, agent.conclusions)).valid
 
 
+def test_each_cycle_is_reported(agent):
+    run(agent, {2: events("icu_unavailable")})
+    assert [r.number for r in agent.reports] == [1, 2]
+    first, second = agent.reports
+    assert first.allocation["P1"]["bed"] == "ICU1"
+    assert second.allocation["P1"]["bed"].startswith("ER")
+    assert first.astar.cost == first.ucs.cost
+    assert any(e.source == "DL" for e in first.evidence)
+    assert "valid" in first.validation
+
+
 def test_complete_scenario_executes_whole_plan(agent):
     run(agent)
     steps = executed(agent)
