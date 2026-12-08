@@ -20,12 +20,14 @@ const COLOR = {
 const HEAD = "Segoe UI Semibold";
 const BODY = "Segoe UI";
 const MONO = "Consolas";
+const TEAM = ["Youssef Chékili", "Yasser Chouket", "Firas Guizani", "Youssef Gargouri",
+              "Mohamed Dhia Selmi", "Aziz Kchaou"];
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
 pres.title = "Integrated Intelligent Agent for Emergency Management";
 pres.subject = "GL4 Artificial Intelligence project";
-pres.author = "GL4 team";
+pres.author = "Group GL 4/1";
 pres.company = "INSAT";
 pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
@@ -49,7 +51,7 @@ pres.defineSlideMaster({
       fontFace: HEAD, fontSize: 13, color: COLOR.blue, margin: 0 }, text: "" } },
     { placeholder: { options: { name: "title", type: "title", x: M, y: 0.8, w: CW, h: 0.8,
       fontFace: HEAD, fontSize: 36, color: COLOR.text, valign: "top", align: "left", margin: 0 }, text: "" } },
-    { text: { text: "Emergency Agent  ·  GL4 Artificial Intelligence  ·  INSAT 2026",
+    { text: { text: "Emergency Agent  ·  Group GL 4/1  ·  GL4 Artificial Intelligence  ·  INSAT 2026",
       options: { x: M, y: 7.0, w: 8, h: 0.3, fontFace: BODY, fontSize: 10, color: COLOR.light, margin: 0 } } },
   ],
   slideNumber: { x: W - M - 0.6, y: 7.0, w: 0.6, h: 0.3, fontFace: BODY, fontSize: 10,
@@ -89,8 +91,9 @@ pres.addSection({ title: "Introduction" });
 let s = pres.addSlide({ masterName: "DARK", sectionTitle: "Introduction" });
 s.addText("Emergency Agent", { placeholder: "title" });
 s.addText("One intelligent agent that reasons, learns, decides, plans and adapts.", { placeholder: "body" });
-text(s, "GL4 Artificial Intelligence  ·  INSAT  ·  2026", { x: M, y: 6.4, w: 8, h: 0.4, fontSize: 14, color: COLOR.light });
-s.addNotes("Introduce the team and the goal: one integrated agent for a simulated emergency department.");
+text(s, TEAM.join("   ·   "), { x: M, y: 5.55, w: CW, h: 0.4, fontSize: 16, color: COLOR.white });
+text(s, "Group GL 4/1  ·  GL4 Artificial Intelligence  ·  INSAT  ·  2026", { x: M, y: 6.4, w: 9, h: 0.4, fontSize: 14, color: COLOR.light });
+s.addNotes("Introduce group GL 4/1 and the goal: one integrated agent for a simulated emergency department.");
 
 // ------------------------------------------------------------------ 2. question
 s = content("The question", "Can AI techniques cooperate inside one agent?", "Introduction");

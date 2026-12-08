@@ -2,7 +2,8 @@
 
 **GL4 – Artificial Intelligence project, INSAT – 2026**
 
-Team: _(names of the team members)_
+**Group GL 4/1:** Youssef Chékili, Yasser Chouket, Firas Guizani, Youssef Gargouri,
+Mohamed Dhia Selmi, Aziz Kchaou
 
 > **Disclaimer.** The hospital is only an educational case study. The system is a
 > simulation and decision-support prototype; it does **not** provide real medical
