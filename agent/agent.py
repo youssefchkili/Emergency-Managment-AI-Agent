@@ -12,6 +12,7 @@ The agent then executes the plan step by step (ACT). Executing an action
 updates the hospital state (assignments) and the agent's memory of the care
 already given (``progress``: Evaluated, InBed, Monitored, ...).
 """
+from dataclasses import dataclass
 from typing import Callable
 
 from environment.state import HospitalState
@@ -23,6 +24,7 @@ from planning.actions import PROGRESS_PREDICATES, GroundAction, initial_facts
 from planning.planner import make_plan
 from planning.validator import validate_plan
 from search.astar import astar_search
+from search.best_first import SearchResult
 from search.compare import format_allocation
 from search.problem import AllocationProblem, needs_from_conclusions
 from search.ucs import uniform_cost_search
@@ -30,6 +32,22 @@ from search.ucs import uniform_cost_search
 KEY_PREDICATES = ("HighRisk", "CriticalRisk", "MediumRisk", "RequiresICU", "RequiresERBed",
                   "RequiresSpecialist", "RequiresUrgentEvaluation")
 ASSIGNING_ACTIONS = ("AssignDoctor", "ReserveICUBed", "ReserveERBed")
+
+
+@dataclass(frozen=True)
+class CycleReport:
+    """Everything one decision cycle produced (used by the web interface)."""
+    number: int
+    state: HospitalState
+    evidence: tuple[Evidence, ...]
+    conclusions: InferenceResult
+    problem: AllocationProblem
+    ucs: SearchResult
+    astar: SearchResult
+    allocation: dict
+    plan: tuple[GroundAction, ...]
+    unreachable: tuple[str, ...]
+    validation: str
 
 
 class EmergencyAgent:
@@ -47,6 +65,7 @@ class EmergencyAgent:
         self.plan: list[GroundAction] = []
         self.executed: list[GroundAction] = []
         self.cycles = 0
+        self.reports: list[CycleReport] = []  # structured results, one per decision cycle
 
     def log(self, stage: str, message: str) -> None:
         """Record and print one line of the agent's trace."""
@@ -71,16 +90,21 @@ class EmergencyAgent:
         self._log_reasoning(conclusions)
         self.conclusions = conclusions
 
-        allocation = self._search(conclusions)
+        problem, ucs, astar = self._search(conclusions)
+        allocation = problem.allocation(astar.goal) if astar.found else {}
         start = initial_facts(self.state, conclusions, self.progress)
         plan = make_plan(self.state, conclusions, allocation, start)
         for line in plan.lines():
             self.log("PLAN", line.strip())
-        self.log("PLAN", validate_plan(plan.steps, start).message())
+        validation = validate_plan(plan.steps, start).message()
+        self.log("PLAN", validation)
         self.plan = list(plan.steps)
+        self.reports.append(CycleReport(self.cycles, self.state, tuple(evidence), conclusions,
+                                        problem, ucs, astar, allocation, tuple(plan.steps),
+                                        tuple(plan.unreachable), validation))
         return self.plan
 
-    def _search(self, conclusions: InferenceResult) -> dict:
+    def _search(self, conclusions: InferenceResult) -> tuple[AllocationProblem, SearchResult, SearchResult]:
         problem = AllocationProblem(needs_from_conclusions(self.state, conclusions), self.state)
         ucs, astar = uniform_cost_search(problem), astar_search(problem)
         self.log("SEARCH", f"UCS: {ucs.expanded} states expanded, A*: {astar.expanded} "
@@ -88,7 +112,7 @@ class EmergencyAgent:
         for line in format_allocation(problem, astar).splitlines():
             if not line.strip().startswith("actions:"):
                 self.log("SEARCH", line.strip())
-        return problem.allocation(astar.goal) if astar.found else {}
+        return problem, ucs, astar
 
     def _log_evidence(self, evidence: list[Evidence]) -> None:
         for item in evidence:
