@@ -5,6 +5,9 @@ emergency department. It combines knowledge representation, logical reasoning
 (deduction, unification, resolution), machine learning, deep learning, search,
 planning and a dynamic agent loop.
 
+**Group GL 4/1:** Youssef Chékili, Yasser Chouket, Firas Guizani, Youssef Gargouri,
+Mohamed Dhia Selmi, Aziz Kchaou
+
 > **Disclaimer:** this is an educational simulation and decision-support prototype
 > (GL4 Artificial Intelligence project). It does **not** provide real medical
 > diagnosis or treatment recommendations.
