@@ -20,6 +20,18 @@ Mohamed Dhia Selmi, Aziz Kchaou
 To rebuild them after a change: `python docs/build_pdf.py` (needs `pip install -r docs/requirements-docs.txt`
 and Chrome or Edge) and, in `docs/slides`, `npm install` then `npm run build` (needs Node.js).
 
+## Web interface
+
+```powershell
+streamlit run app.py
+```
+
+Opens http://localhost:8501. Choose an event in the sidebar (or add a patient), press
+**Run the agent**, then follow the decision in the tabs: *Situation*, *Learning*,
+*Reasoning* (with a resolution query box), *Search*, *Plan* and *Execution*. When the
+agent replans, a selector shows each decision cycle. The first run takes a few seconds
+while the models are loaded.
+
 ## Demonstration
 
 ```powershell
@@ -141,6 +153,7 @@ python -m pytest -q
 | `agent/replanning.py` | Event handling, plan invalidation checks, replanning and the execution loop |
 | `scenarios/` | Example scenario from the project statement and dynamic events |
 | `main.py` | Command-line entry point |
+| `app.py` | Web interface (Streamlit): run the agent and follow every step in the browser |
 | `demo.py` | Demonstration of the five scenarios (pause mode, log saving) |
 | `docs/` | Project report, demonstration script and saved logs |
 
