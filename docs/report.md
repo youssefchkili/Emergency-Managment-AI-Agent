@@ -550,6 +550,31 @@ the search tie-break decides. The decision is still consistent with the objectiv
 
 The full logs of these runs are in `docs/demo/logs/`.
 
+### 8.4 Web interface
+
+To show the agent working without reading terminal logs, the project includes a
+web interface built with Streamlit (`app.py`, started with `streamlit run app.py`).
+It only **displays** what the agent computes: every number comes from the same
+`EmergencyAgent`, which now keeps a structured report of each decision cycle
+(evidence, conclusions, search results, allocation, plan and validation).
+
+* **Sidebar**: choose the event that happens during execution and after how many
+  actions it happens, optionally add a patient, then press *Run the agent*.
+* **Summary**: decision cycles, replans, executed actions, patients still waiting.
+  When the agent replans, a selector shows each decision cycle separately.
+* **Six tabs**, one per stage of the agent: *Situation* (patients, resources,
+  evolution of the vital signs), *Learning* (ML and DL predictions and whether they
+  enter the knowledge base), *Reasoning* (every derived conclusion with its rule and
+  substitution, plus a box to prove any query by resolution), *Search* (UCS and A*
+  statistics, chosen allocation), *Plan* (ordered actions and validation) and
+  *Execution* (timeline of actions, events, checks and replans).
+
+![Web interface after the "ICU unavailable" scenario](images/interface-overview.png)
+
+![Reasoning tab: each conclusion with its rule and substitution](images/interface-reasoning.png)
+
+![Execution tab: the agent detects the obsolete plan and replans](images/interface-execution.png)
+
 ---
 
 ## 9. Complete end-to-end example
@@ -579,7 +604,7 @@ ordered the actions, and the agent loop adapted when the ICU disappeared.
 
 ## 10. Testing
 
-The project contains **116 automated tests** (`python -m pytest -q`, about 7 s).
+The project contains **121 automated tests** (`python -m pytest -q`, under a minute).
 They use the examples of the statement as test cases.
 
 | Test file | Tests | What is checked |
@@ -593,9 +618,10 @@ They use the examples of the statement as test cases.
 | `test_learning.py` | 16 | datasets, ML quality, LSTM vs baseline, P1 predictions, bridge |
 | `test_search.py` | 11 | requirements from the KB, goal test, no double assignment, UCS = A* cost, fallbacks |
 | `test_planning.py` | 10 | preconditions/effects, plan order, validator, unreachable goals |
-| `test_agent.py` | 9 | decision cycle, complete execution, each dynamic scenario |
+| `test_agent.py` | 10 | decision cycle, cycle reports, complete execution, each dynamic scenario |
 | `test_main.py` | 9 | command line output, timed events, invalid inputs |
 | `test_demo.py` | 4 | demonstration scenarios, pauses, saved logs |
+| `test_app.py` | 4 | web interface: page load, complete run, replanning, invalid query |
 
 ---
 
@@ -635,4 +661,5 @@ python -m learning.train                              # model evaluation
 python -m search.compare                              # UCS vs A*
 python main.py scenarios/base.json --event scenarios/events/icu_unavailable.json
 python demo.py --pause                                # presentation
+streamlit run app.py                                  # web interface (http://localhost:8501)
 ```

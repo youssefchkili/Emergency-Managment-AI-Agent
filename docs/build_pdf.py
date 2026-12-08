@@ -60,6 +60,7 @@ th { text-align: left; font-weight: 600; color: #6e6e73; border-bottom: 1px soli
 td { border-bottom: 1px solid #e8e8ed; padding: 2mm 2.5mm; vertical-align: top; }
 .mermaid { display: flex; justify-content: center; margin: 6mm 0; break-inside: avoid; }
 .mermaid svg { width: 100% !important; max-width: 100% !important; max-height: 150mm; height: auto; }
+img { display: block; width: 100%; border: 1px solid #e8e8ed; border-radius: 10px; margin: 4mm 0; break-inside: avoid; }
 .toc ul { list-style: none; padding-left: 0; }
 .toc li { padding: 1.5mm 0; border-bottom: 1px solid #f0f0f2; font-size: 11pt; }
 """

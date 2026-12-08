@@ -269,7 +269,28 @@ columns.forEach(([head, fill, color, body], i) => {
 s.addNotes("After two actions the ICU bed disappears. The agent re-runs learning and reasoning, the validator " +
            "finds the obsolete step, and a new decision cycle gives P1 an emergency bed.");
 
-// ------------------------------------------------------------------ 10. scenarios
+// ------------------------------------------------------------------ 10. web interface
+s = content("Web interface", "Follow every step in the browser", "The six blocks");
+const shotW = 7.6;
+const shotH = shotW * 915 / 1803; // screenshot aspect ratio
+const shotX = W - M - shotW;
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: shotX - 0.12, y: 1.83, w: shotW + 0.24, h: shotH + 0.24,
+  rectRadius: 0.15, fill: { color: COLOR.panel }, line: { color: COLOR.line, width: 1 }, objectName: "screenshot-frame" });
+s.addImage({ path: "../images/interface-execution.png", x: shotX, y: 1.95, w: shotW, h: shotH,
+  altText: "Web interface: execution timeline with the event, the check and the replan" });
+text(s, "streamlit run app.py", { x: M, y: 2.0, w: 4.2, h: 0.45, fontFace: MONO, fontSize: 16, color: COLOR.blue });
+const uiPoints = [["Choose an event", "and when it happens, then run the agent."],
+                  ["One tab per stage", "situation, learning, reasoning, search, plan, execution."],
+                  ["Every replan visible", "each decision cycle can be opened on its own."]];
+uiPoints.forEach(([head, body], i) => {
+  const y = 2.8 + i * 1.15;
+  text(s, head, { x: M, y, w: 4.2, h: 0.4, fontFace: HEAD, fontSize: 18 });
+  text(s, body, { x: M, y: y + 0.42, w: 4.2, h: 0.6, fontSize: 15, color: COLOR.gray, valign: "top" });
+});
+s.addNotes("The web interface only displays what the agent computes. Show the Execution tab: the event, " +
+           "the check that finds the obsolete step, the replan, then the new actions.");
+
+// ------------------------------------------------------------------ 11. scenarios
 pres.addSection({ title: "Results" });
 s = content("Results", "Five dynamic scenarios", "Results");
 const header = ["Event", "What the agent detects", "New decision"].map((t) => ({
@@ -288,10 +309,10 @@ s.addTable([header, ...rows], { x: M, y: 1.95, w: CW, colW: [3.8, 4.6, CW - 8.4]
 s.addNotes("In every scenario the agent detects the change, explains why, and decides again. " +
            "When nothing relevant changes it keeps its plan.");
 
-// ------------------------------------------------------------------ 11. quality
+// ------------------------------------------------------------------ 12. quality
 s = content("Engineering", "Built block by block, tested at every step", "Results");
 const quality = [["6", "blocks", "one git branch each, merged only when all tests pass"],
-                 ["116", "automated tests", "the statement's examples used as test cases"],
+                 ["121", "automated tests", "the statement's examples used as test cases"],
                  ["5", "dynamic scenarios", "replayable with python demo.py"],
                  ["3,700", "lines of Python", "small modules, one package per block"]];
 quality.forEach(([value, label, caption], i) => {
@@ -299,7 +320,7 @@ quality.forEach(([value, label, caption], i) => {
 });
 s.addNotes("Each block followed the same cycle: plan, implement in small steps, test, merge.");
 
-// ------------------------------------------------------------------ 12. limitations
+// ------------------------------------------------------------------ 13. limitations
 s = content("Honest limits", "What a real system would need", "Results");
 const limits = [["Real data", "Synthetic data: the scores describe the method, not clinical performance."],
                 ["Uncertainty", "A fixed 0.6 confidence threshold; ML and DL can disagree on short histories."],
@@ -315,16 +336,18 @@ limits.forEach(([head, body], i) => {
 });
 s.addNotes("Be clear about what the prototype does not prove, and what the next steps would be.");
 
-// ------------------------------------------------------------------ 13. closing
+// ------------------------------------------------------------------ 14. closing
 pres.addSection({ title: "Conclusion" });
 s = pres.addSlide({ masterName: "DARK", sectionTitle: "Conclusion" });
 s.addText("No component decides alone.", { placeholder: "title" });
 s.addText("Learning gives evidence. Logic interprets it. Search chooses. Planning orders. The agent adapts.",
           { placeholder: "body" });
 text(s, [{ text: "Live demo   ", options: { color: COLOR.light } },
+         { text: "streamlit run app.py", options: { fontFace: MONO, color: COLOR.white } },
+         { text: "   or   ", options: { color: COLOR.light } },
          { text: "python demo.py --pause", options: { fontFace: MONO, color: COLOR.white } }],
-     { x: M, y: 6.3, w: 8, h: 0.5, fontSize: 16 });
-s.addNotes("Conclude, then switch to the terminal for the live demonstration.");
+     { x: M, y: 6.3, w: CW, h: 0.5, fontSize: 16 });
+s.addNotes("Conclude, then open the web interface (or the terminal demo) for the live demonstration.");
 
 // Folder entries inside the ZIP can stop cloud services from opening the deck: remove them
 // from the generated file (in memory) before saving it.
